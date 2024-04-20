@@ -1,7 +1,9 @@
 import pygame, random
 
-"""Classes for tracking the current order, current toppings on pizza, and
-the current time elapsed since the time of ordering."""
+"""
+Classes for tracking the current order, current toppings on pizza, and
+the current time elapsed since the time of ordering.
+"""
 
 
 class OrderStatus:
@@ -9,14 +11,16 @@ class OrderStatus:
     A class to track the status of an order during game play.
 
     Attributes:
-        order_dict: A dictionary of all toppings and their instances in the order.
+        order_dict: A dictionary of all toppings and their instances
+        in the order.
     """
 
     def __init__(self):
         """
-        A function to initiate a populated order for reference. 
+        A function to initiate a populated order for reference.
         Attributes:
-            order_dict = dictionary of all toppings and their instances in the order
+            order_dict = dictionary of all toppings and their
+            instances in the order
         """
         self.order_dict = {
             "sauce": 0,
@@ -27,17 +31,19 @@ class OrderStatus:
         for topping in self.order_dict:
             self.order_dict[topping] = random.randint(0, 4)
 
-    def check_order(self, pizza):
+    def check_order(self, current_pizza):
         """
         Function to check the order against a pizza's status
         Attributes:
             pizza: a dictionary of toppings with their current instances on the pizza
-
+        Returns:
+            A boolean where True means the order is complete and False means
+            the order is incomplete.
         """
         temp_order_status_dict = {}
         for topping, num in self.order_dict.items():
             if (
-                num >= self._current_pizza[topping]
+                num >= current_pizza[topping]
             ):  # check for if it's over the requested amount
                 temp_order_status_dict[topping] = True
             else:
@@ -50,19 +56,34 @@ class OrderStatus:
 
 
     def get_order(self):
+        """
+        A function that returns the customer's order
+        Returns:
+            order_dict= a dictionary representing the customer's desired order
+        """
         return self.order_dict
 
 
 class Pizza(pygame.sprite.Sprite):
+    """
+    A class to create and keep track of the Pizza object and its location.
+    """
     def __init__(self):
+        """
+        Initialize an instance of Pizza object. 
+        """
         pygame.sprite.Sprite.__init__(self)
-        pizza = pygame.image.load('assets/img/pizza.png').convert_alpha()
+        self.movex = 240
+        self.movey = 200
+
+        pizza = pygame.image.load("assets/img/pizza.png").convert_alpha()
         pizza_rect = pizza.get_rect()
         pizza_mask = pygame.mask.from_surface(pizza)
         self.mask_img = pizza_mask.to_surface()
 
     def update(self):
         pass
+
 
 class PizzaStatus:
     """
@@ -73,12 +94,13 @@ class PizzaStatus:
         the pizza's surface.
         _position: A list representing the x and y position.
     """
+
     def __init__(self):
         self._current_toppings = {
-            'sauce': 0,
-            'cheese': 0,
-            'pepperoni': 0,
-            'mushroom': 0
+            "sauce": 0,
+            "cheese": 0,
+            "pepperoni": 0,
+            "mushroom": 0,
         }
         self._position = [240, 150]
 
@@ -100,11 +122,24 @@ class PizzaStatus:
             representing the quantity on the pizza.
         """
         return self._current_toppings
-    
-    def update_position(self):
+
+    def update_position(self, x_update):
+        """
+        A function to update the x-coordinates of the pizza
+        Attributes:
+        x_update: an int representing the number of pixels to move the pizza
+        Returns:
+        New pos, a list of the pizza's x-y coordinates with an altered x values.
+        """
+        new_pos = PizzaStatus.get_position(self)
+        new_pos[0] = new_pos[0] + x_update
+        return new_pos
 
     def get_position(self):
-
+        """
+        A function that returns the pizza's current position
+        """
+        return self._position
 
 
 class TimerStatus:
@@ -115,7 +150,7 @@ class TimerStatus:
     """
 
 
-class CustomerHappiness():
+class CustomerHappiness:
     """
     A class to calculate customer happiness/tip based on player accuracy
     Attributes:
@@ -124,36 +159,46 @@ class CustomerHappiness():
         customer happiness
     """
 
+    def __init__(self):
+        self.happiness_level = 80
 
-class TotalMoney(CustomerHappiness):
+    def evaluate_order(self, desired_order, pizza_status):
+        """
+        A function to evaluate the cutomer's desired order versus
+        the given pizza.
+        Attributes:
+            desired_order: a dictionery representing the customer's order with
+            toppings as the keys and topping instances as the values.
+
+            pizza_status: a dictionary representing the toppings actually
+            on the pizza with toppings as the keys and num topping
+            instances as the values
+        Returns:
+            customer_happiness_change: an int to represent cutomer
+            happiness level based on the order's accurateness
+        """
+
+    def get_tip(self):
+        """
+        A function to get the customer's final tip based on customer happiness
+        Returns:
+            tip: an int representing the tip given
+        """
+
+
+class TotalMoney:
     """
     A class to keep track of total money earned by the player
     Attributes:
-        money: an integer representing money earned
+        total_money: an integer representing money earned
     """
+
+    def __init__(self):
+        self.total_money = 0
 
 
 class Button:
-    """
-    A class for the buttons that display at the start of the game.
-
-    Attributes:
-        x: A float representing the x position of the top left corner of the
-    button.
-        y: A float representing the y position of the top left corner of the
-    button.
-        image: A string representing the file path where the image of the
-    button is stored.
-        scale: A float representing how much the image should be scaled from
-    its default resolution
-        converted_image: A surface representing the image.
-        screen: The pygame surface being used for the game.
-        width: An int representing the width in pixels of the image.
-        height: An int representing the height in pixels of the image.
-        rect: A rect representing the image.
-        clicked: A boolean representing whether or not a button is actively
-    being pressed.
-    """
+    """ """
 
     def __init__(self, x, y, image, scale, screen):
         """
