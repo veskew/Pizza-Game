@@ -36,7 +36,9 @@ class OrderStatus:
         """
         temp_order_status_dict = {}
         for topping, num in self.order_dict.items():
-            if num >= self._current_pizza[topping]: # check for if it's over the requested amount
+            if (
+                num >= self._current_pizza[topping]
+            ):  # check for if it's over the requested amount
                 temp_order_status_dict[topping] = True
             else:
                 temp_order_status_dict[topping] = False
@@ -45,6 +47,7 @@ class OrderStatus:
             if num is False:
                 return temp_order_status_dict, False
         return temp_order_status_dict, True
+
 
     def get_order(self):
         return self.order_dict
@@ -120,34 +123,6 @@ class CustomerHappiness():
         tip: an integer representing the tip amount derived from
         customer happiness
     """
-    def __init__(self):
-        self.happiness_level = 80
-
-    def evaluate_order(self,desired_order, pizza_status):
-        """
-        A function to evaluate the cutomer's desired order versus the given pizza. 
-        Attributes:
-            desired_order: a dictionery representing the customer's order with 
-            toppings as the keys and topping instances as the values.
-
-            pizza_status: a dictionary representing the toppings actually on the pizza
-            with toppings as the keys and num topping instances as the values
-        Returns: 
-            customer_happiness_change: an int to represent cutomer happiness level based on the order's accurateness
-        """
-    
-    def get_tip(self):
-        """
-        A function to get the customer's final tip based on customer happiness
-        Returns:
-            tip: an int representing the tip given
-        """
-        
-        
-
-
-
-
 
 
 class TotalMoney(CustomerHappiness):
@@ -159,14 +134,50 @@ class TotalMoney(CustomerHappiness):
 
 
 class Button:
+    """
+    A class for the buttons that display at the start of the game.
+
+    Attributes:
+        x: A float representing the x position of the top left corner of the
+    button.
+        y: A float representing the y position of the top left corner of the
+    button.
+        image: A string representing the file path where the image of the
+    button is stored.
+        scale: A float representing how much the image should be scaled from
+    its default resolution
+        converted_image: A surface representing the image.
+        screen: The pygame surface being used for the game.
+        width: An int representing the width in pixels of the image.
+        height: An int representing the height in pixels of the image.
+        rect: A rect representing the image.
+        clicked: A boolean representing whether or not a button is actively
+    being pressed.
+    """
+
     def __init__(self, x, y, image, scale, screen):
+        """
+        Initializes a Button object.
+
+        Args:
+            x: A float representing the x position of the top left corner of
+        the button.
+            y: A float representing the y position of the top left corner of
+        the button.
+            image: A string representing the file path where the image of the
+        button is stored.
+            scale: A float representing how much the image should be scaled from
+        its default resolution
+            screen: The pygame surface being used for the game.
+        """
         self.screen = screen
-        width = image.get_width()
-        height = image.get_height()
-        self.image = pygame.transform.scale(
-            image, (int(width * scale), int(height * scale))
+        self.converted_image = pygame.image.load(image).convert_alpha()
+        width = self.converted_image.get_width()
+        height = self.converted_image.get_height()
+        self.converted_image = pygame.transform.scale(
+            self.converted_image, (int(width * scale), int(height * scale))
         )
-        self.rect = self.image.get_rect()
+        self.rect = self.converted_image.get_rect()
         self.rect.topleft = (x, y)
         self.clicked = False
 
@@ -183,5 +194,5 @@ class Button:
         if pygame.mouse.get_pressed()[0] == 0:
             self.clicked = False
         # draw button on screen
-        self.screen.blit(self.image, (self.rect.x, self.rect.y))
+        self.screen.blit(self.converted_image, (self.rect.x, self.rect.y))
         return action
