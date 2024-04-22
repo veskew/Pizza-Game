@@ -1,4 +1,4 @@
-import pygame, random
+import pygame, random, time
 
 """
 Classes for tracking the current order, current toppings on pizza, and
@@ -68,18 +68,17 @@ class Pizza(pygame.sprite.Sprite):
     """
     A class to create and keep track of the Pizza object and its location.
     """
+
     def __init__(self):
         """
-        Initialize an instance of Pizza object. 
+        Initialize an instance of Pizza object.
         """
         pygame.sprite.Sprite.__init__(self)
-        self.movex = 240
-        self.movey = 200
 
-        pizza = pygame.image.load("assets/img/pizza.png").convert_alpha()
-        pizza_rect = pizza.get_rect()
-        pizza_mask = pygame.mask.from_surface(pizza)
-        self.mask_img = pizza_mask.to_surface()
+        # pizza = pygame.image.load("assets/img/pizza.png").convert_alpha()
+        # pizza_rect = pizza.get_rect()
+        # pizza_mask = pygame.mask.from_surface(pizza)
+        # self.mask_img = pizza_mask.to_surface()
 
     def update(self):
         pass
@@ -142,12 +141,105 @@ class PizzaStatus:
         return self._position
 
 
+
+class Toppings:
+    """
+    A parent class for the individual toppings.
+    Attributes:
+        value: a string denoting what topping the instance is
+        color: a tuple of 3 numbers detailing the color key
+        bounding_box: a tuple dictating the borders of the topping's
+        bounding box
+        fall_speed = an integer set to default value 5
+    """
+
+    def __init__(
+        self,
+        value,
+        color,
+        bounding_box,
+        fall_speed=5,
+    ):
+        self._fall_speed = fall_speed
+        self.value = value
+        self.color = color
+        self.bounding_box = bounding_box
+
+
+class Cheese(Toppings):
+    """
+    A class to create an instance of Cheese topping based on the topping
+    parent class.
+    """
+
+    def __init__(self):
+        super().__init__(self, "Cheese", (255, 255, 224), (30, 30, 60, 60))
+
+
+class Sauce(Toppings):
+    """
+    A class to create an instance of the sauce topping based on the
+    topping parent class.
+    """
+
+    def __init__(self):
+        super().__init__(self, "Sauce", (255, 0, 0), (30, 30, 60, 60))
+
+
+class Pepperoni(Toppings):
+    """
+    A class to create an instance of the pepperoni topping based on the
+    toping parent class.
+    """
+
+    def __init__(self):
+        super().__init__(self, "Pepperoni", (165, 42, 42), (30, 30, 60, 60))
+
+
+class Basil(Toppings):
+    """
+    A class to create an instance of the sauce topping based on the
+    topping parent class.
+    """
+
+    def __init__(self):
+        super().__init__(self, "Basil", (0, 255, 0), (30, 30, 60, 60))
+
+
+class Pepper(Toppings):
+    """
+    A class to create an instance of the pepper topping based on the
+    topping parent class.
+    """
+
+    def __init__(self):
+
+        super().__init__(self, "Pepper", (255, 165, 0), (30, 30, 60, 60))
+
+
 class TimerStatus:
     """
-    A class to track game time
-        Attributes:
-            time: an int representing elapsed time in seconds
+    A class to track game time.
+
+    Attributes:
+        time_current: A float epresenting the time in seconds since the Epoch
+    when the instance of TimerStatus was initialized.
     """
+
+    def __init__(self):
+        """
+        Initializes a TimerStatus object.
+        """
+        self.time_current = time.time()
+
+    def __repr__(self):
+        """
+        Makes a TimerStatus easily convertable to a float.
+
+        Returns:
+            A float representing the time since the creation of the TimerStatus object.
+        """
+        return time.time() - self.time_current
 
 
 class CustomerHappiness:
@@ -198,7 +290,25 @@ class TotalMoney:
 
 
 class Button:
-    """ """
+    """
+    A class for the buttons that display at the start of the game.
+    Attributes:
+        x: A float representing the x position of the top left corner of the
+    button.
+        y: A float representing the y position of the top left corner of the
+    button.
+        image: A string representing the file path where the image of the
+    button is stored.
+        scale: A float representing how much the image should be scaled from
+    its default resolution
+        converted_image: A surface representing the image.
+        screen: The pygame surface being used for the game.
+        width: An int representing the width in pixels of the image.
+        height: An int representing the height in pixels of the image.
+        rect: A rect representing the image.
+        clicked: A boolean representing whether or not a button is actively
+    being pressed.
+    """
 
     def __init__(self, x, y, image, scale, screen):
         """
@@ -227,6 +337,7 @@ class Button:
         self.clicked = False
 
     def draw(self):
+
         action = False
         # get mouse position
         pos = pygame.mouse.get_pos()
