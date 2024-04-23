@@ -1,5 +1,5 @@
 import pygame, random, time
-from game_main import SCREEN_WIDTH, SCREEN_HEIGHT
+# from game_main import SCREEN_WIDTH, SCREEN_HEIGHT
 
 """
 Classes for tracking the current order, current toppings on pizza, and
@@ -230,33 +230,46 @@ class ToppingPosition:
         """
         Create an instance of the ToppingPosition class
         """
-        self.topping_list = ("Cheese", "Sauce", "Pepperoni", "Basil", "Pepper")
-        self.topping_info = []
+        self._topping_list = ("Cheese", "Sauce", "Pepperoni", "Basil", "Pepper")
+        self._topping_info = []
+        self._fall_speed = 5
 
     def add_topping(self):
         """
         A function to generate a topping at the top of the screen at a random x-value
         """
-        top = random.choice(self.topping_list)
+        top = random.choice(self._topping_list)
         if top == "Cheese":
             top = Cheese.__init__
         if top == "Sauce":
-            top == Sauce.__init__
+            top = Sauce.__init__
+        if top == "Pepperoni":
+            top = Pepperoni.__init__
+        if top == "Basil":
+            top = Basil.__init__
+        if top == "Pepper":
+            top = Pepper.__init__
 
         pos_x = random.choice(range(15, SCREEN_WIDTH - 15))
         pos_y = SCREEN_HEIGHT - 5
         top_position = [top, pos_x, pos_y]
-        self.topping_info.extend(top_position)
+        self._topping_info.extend(top_position)
 
     def move_all_toppings(self):
         """
         A function to update the topping positions and remove out of bounds toppings
         """
-        for topping in self.topping_info:
-            if self.topping_info[topping[2]] <= SCREEN_HEIGHT:
+        for topping in self._topping_info:
+            if topping[2] <= SCREEN_HEIGHT:
                 del [topping]
             else:
-                topping[] 
+                topping[2] -= self._fall_speed
+
+    def get_topping_info(self):
+        """
+        A function that refturns the value of list _topping_info
+        """
+        return self._topping_info
 
 
 class TimerStatus:
@@ -264,7 +277,7 @@ class TimerStatus:
     A class to track game time.
 
     Attributes:
-        time_current: A float epresenting the time in seconds since the Epoch
+        time_current: A float representing the time in seconds since the Epoch
     when the instance of TimerStatus was initialized.
     """
 
@@ -276,10 +289,11 @@ class TimerStatus:
 
     def __repr__(self):
         """
-        Makes a TimerStatus easily convertable to a float.
+        Makes a TimerStatus easily convertible to a float.
 
         Returns:
-            A float representing the time since the creation of the TimerStatus object.
+            A float representing the time since the creation of the
+            TimerStatus object.
         """
         return time.time() - self.time_current
 
@@ -294,30 +308,47 @@ class CustomerHappiness:
     """
 
     def __init__(self):
-        self.happiness_level = 80
+        self._customer_happiness = 0
+        self._desired_toppings = 0
 
     def evaluate_order(self, desired_order, pizza_status):
         """
-        A function to evaluate the cutomer's desired order versus
+        A function to evaluate the customer's desired order versus
         the given pizza.
         Attributes:
-            desired_order: a dictionery representing the customer's order with
+            desired_order: a dictionary representing the customer's order with
             toppings as the keys and topping instances as the values.
 
             pizza_status: a dictionary representing the toppings actually
             on the pizza with toppings as the keys and num topping
-            instances as the values
+            instances as the values.
+
         Returns:
-            customer_happiness_change: an int to represent cutomer
-            happiness level based on the order's accurateness
+            customer_happiness_change: a float to represent customer
+            happiness level based on the order's accurateness.
         """
+        topping_inaccuracies = 0
+        for topping, num in desired_order.items():
+            topping_inaccuracies += num - pizza_status[topping]
+
+        for num in desired_order.values():
+            self._desired_toppings += num
+
+        topping_differences = self._desired_toppings - topping_inaccuracies
+
+        if topping_differences < 1:
+            return self._customer_happiness
+        self._customer_happiness = topping_inaccuracies / self._desired_toppings
+        return self._customer_happiness
 
     def get_tip(self):
         """
         A function to get the customer's final tip based on customer happiness
         Returns:
-            tip: an int representing the tip given
+            tip: an int representing the tip given.
         """
+        tip = (self._desired_toppings * 1.5) * self._customer_happiness
+        return tip
 
 
 class TotalMoney:
@@ -328,7 +359,16 @@ class TotalMoney:
     """
 
     def __init__(self):
+        """
+        Initialize money.
+        """
         self.total_money = 0
+
+    def update_money(self):
+        """
+        A method to update total_money after every order.
+        """
+        self.total_money += CustomerHappiness.get_tip()
 
 
 class Button:
