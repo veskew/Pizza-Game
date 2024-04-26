@@ -43,7 +43,8 @@ class Pizza:
     """
 
     def __init__(self, screen):
-        pygame.draw.ellipse(screen, (235, 198, 52), (75, 40))
+        # pizza_surf = pygame.image.load('assets/img/pizza.png').convert_alpha()
+        pygame.draw.ellipse(screen, (235, 198, 52), (230, 700, 120, 70))
 
     def update(self):
         pass
