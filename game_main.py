@@ -9,7 +9,9 @@ ORDERS = 1
 SCREEN_WIDTH = 480
 SCREEN_HEIGHT = 800
 
+
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+
 
 pygame.display.set_caption(
     "Cloudy with a Chance of Pizza"
@@ -23,6 +25,8 @@ start_button = gmo.Button(50, 600, "assets/img/StartButton.png", 1, screen)
 exit_button_1 = gmo.Button(250, 600, "assets/img/ExitButton.png", 1, screen)
 
 button_run = True
+
+
 while button_run:
     screen.blit(homescreen, (0, -100))  # display homescreen img
     if start_button.draw():
@@ -39,7 +43,12 @@ while button_run:
 print(1)
 # create exit button instance
 exit_button_2 = gmo.Button(400, 0, "assets/img/ExitButton.png", 0.5, screen)
-exit_button_2 = gmo.Button(400, 0, "assets/img/ExitButton.png", 0.5, screen)
+
+topping_view = gv.Toppings()
+topping_database = gmo.ToppingPosition()
+pizza_sprite = gv.Pizza(screen)
+pizza_stat = gmo.PizzaStatus()
+happiness = gmo.CustomerHappiness()
 
 # game loop
 for i in range(ORDERS):
@@ -48,18 +57,15 @@ for i in range(ORDERS):
         screen.blit(
             pygame.image.load("assets/img/kitchen.png"), (0, 0)
         )  # display kitchen
-        order = gmo.OrderStatus()  # initialized order
+        order = gmo.OrderStatus(4)  # initialized order
         print(order.order_dict)
-        pizza_sprite = gmo.Pizza()
-        pizza_stat = gmo.PizzaStatus()
-        happiness = gmo.CustomerHappiness()
-        print(pizza_stat._current_toppings)
-        print(
-            happiness.evaluate_order(
-                order.order_dict, pizza_stat._current_toppings
-            )
-        )
-        # pizza = gv.Pizza()
+        print(happiness.evaluate_order(order.order_dict, pizza_stat.status))
+
+        print(pizza_stat.status)
+        topping_view.create_topping(screen, topping_database)
+        topping_view.move_toppings_view(screen)
+        pizza_stat.add_topping(topping_view.collide_pizza(pizza_sprite))
+        # topping_view.collide_pizza(pizza_sprite.pizza_dough)
 
         if exit_button_2.draw():
             pygame.quit()

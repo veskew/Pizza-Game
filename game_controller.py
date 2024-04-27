@@ -1,47 +1,78 @@
 import pygame
 from game_model import *
 
-class Button:
+class ButtonControl:
     """
     A class to define button functions within the game.
 
     Attributes:
-        Goes-to: a string of the name of the environment that the button
-        leads to.
+        __button: A Button instance.
+        __pos: A tuple of ints representing the location of the mouse.
     """
+    def __init__(self):
+        """
+        Initialize an instance of the ButtonControl class.
+        """
+        self.__pos = pygame.mouse.get_pos()
+
+    def check_press(self, button):
+        """
+        Checks if the button is pressed.
+
+        Returns:
+            A boolean representing whether or not a button is pressed.
+        """
+        action = False
+        # get mouse position
+        self.__pos = pygame.mouse.get_pos()
+
+        # check mouseover and clicked conditons
+        if button.rect.collidepoint(self.__pos):
+            if pygame.mouse.get_pressed()[0] == 1:
+                action = True
+        return action
+
 
 
 class Arrow:
     """
     A class to define the function of a button press
 
-        direction: whether the left or right button was pressed
-        move-pizza: true or false depending if the player is in active play
-        of the game.
+    Attributes:
+        __pizza_speed: An integer representing the number of pixels the pizza
+    moves with each press of an arrow key.
     """
 
-    def __init__(self):
+    def __init__(self, speed):
         """
-        Initiate an instance of the arrow class.
+        Initialize an instance of the arrow class.
 
-        Attributes:
-            _pizza_speed: An integer representing the number of pixels the
-            Pizza moves with each press of key.
+        Args:
+            speed: An int representing the distance the pizza moves on a press
+        of an arrow key.
         """
-        self._pizza_speed = 10
+        self.__pizza_speed = speed
 
-    def move_pizza(self):
+    def move_pizza(self, pizza):
         """
         A function to move the pizza left or right based on arrow interaction.
+
+        Args:
+            pizza: A PizzaStatus instance.
         """
         keys = pygame.key.get_pressed()
         if keys[pygame.K_LEFT]:
-            print('left click') #print test
-            PizzaStatus.update_position(self, -(self._pizza_speed))
+            pizza.update_position(-(self.__pizza_speed))
         elif keys[pygame.K_RIGHT]:
-            print('right click')
-            PizzaStatus.update_position(self, self._pizza_speed)
-        print(PizzaStatus.get_position)
+            pizza.update_position(self.__pizza_speed)
+    
+    @property
+    def speed(self):
+        """
+        Returns an int representing the speed of the pizza.
+        """
+        return self.__pizza_speed
+        
 
 # tester code
 # pygame.init()
