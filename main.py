@@ -61,9 +61,12 @@ def play(screen):
     pizza_view = gv.Pizza(screen)  # display pizza
     pizza = gv.PizzaView()
     pizza_sprite = pizza.pizza_sprite
+
     topping_view = gv.Toppings()  # initialize list of toppings
     topping_database = gmo.ToppingPosition()  # initialize topping info
 
+    customer_happiness = gmo.CustomerHappiness() # initialize customer happiness
+    total_money_instance = gmo.TotalMoney() # initialize money count
     customer_happiness = gmo.CustomerHappiness() # initialize customer happiness
     total_money_instance = gmo.TotalMoney() # initialize money count
 
@@ -116,6 +119,8 @@ def play(screen):
 
     return total_money_instance.get_money
 
+
+def end(screen, money):
 def end(screen, money):
     """
     Display End scene, including score and option to play again.
@@ -140,5 +145,7 @@ def end(screen, money):
 
 
 menu(SCREEN)
+# play(SCREEN)
+end(SCREEN, play(SCREEN))
 # play(SCREEN)
 end(SCREEN, play(SCREEN))
