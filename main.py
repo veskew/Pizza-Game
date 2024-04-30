@@ -1,8 +1,11 @@
+"""
+Functions and calls to run game.
+"""
+
 import pygame
 import game_model as gmo
 import game_view as gv
 import game_controller as gc
-import time
 
 pygame.init()
 
@@ -60,20 +63,20 @@ def play(screen):
     Returns:
         total_money: a float representing the total amount of money earned.
     """
-    order_instance = gmo.OrderStatus(4)  # initialize first order
+    toppings = 4  # the maximum amount of individual topping order could have.
+    order_instance = gmo.OrderStatus(toppings)  # initialize first order
+    order = gv.Order(screen, order_instance)
     pizza_status = gmo.PizzaStatus()  # initialize empty pizza
     pizza_view = gv.Pizza(screen)  # display pizza
-    pizza_sprite = gv.PizzaView()
 
     topping_view = gv.Toppings()  # initialize list of toppings
-    topping_database = gmo.ToppingPosition()  # initialize topping info
+    toppings_group = pygame.sprite.Group()
 
-    customer_happiness = (
-        gmo.CustomerHappiness()
-    )  # initialize customer happiness
-    total_money_instance = gmo.TotalMoney()  # initialize money count
+    money = gmo.Money() # initialize customer money
 
     topping_interval = 25  # every 25 frames add generate new topping
+
+    orders_complete = 1  # number of orders to end game
 
     # start loop
     clock = pygame.time.Clock()
@@ -87,41 +90,51 @@ def play(screen):
         gv.Kitchen(screen)  # display Kitchen scene
 
         # run orders
-        gv.Order(screen, order_instance)  # display Order
+        # gv.Order(screen, order_instance)  # display Order
         current_pizza = pizza_status.status  # get status on current pizza
         # check if pizza order is completed
         if gmo.OrderStatus.check_order(order_instance, current_pizza) is True:
-            customer_happiness.evaluate_order(order_instance.order_dict,
-                                              pizza_status.status)
-            total_money_instance.update_money()
-            #### ADD METHOD TO CLEAR PIZZA
-            order_instance = gmo.OrderStatus(4) # initialize new order
+            money.update_money(order_instance, pizza_status)
+            pizza_status.clear_pizza()
+            pizza_view.clear_topping()
+            if orders_complete > 1:
+                orders_complete -= 1
+            else:
+                running = False
+            order_instance = gmo.OrderStatus(toppings)  # initialize new order
+            order = gv.Order(screen, order_instance)
 
         # move pizza
         arrow = gc.Arrow(10)  # initialize class for arrow inputs
         arrow.move_pizza(pizza_status)  # check for user arrow inputs
         pizza_view.update(
-            pizza_status, screen
+            pizza_status,
+            screen,
         )  # update pizza position on display
 
         # toppings
+        # check for collision
+        collided_topping = topping_view.collide_pizza(
+            pizza_view, toppings_group
+        )
+        if collided_topping is not None:
+            pizza_status.add_topping(collided_topping)
+            pizza_view.add_topping(collided_topping)
+        order.update(screen, collided_topping)  # update order display
         if topping_interval == 25:  # generate toppings at rate
-            topping_view.create_topping(
-                screen, topping_database
+            toppings_group.add(
+                topping_view.create_topping()
             )  # create and display toppings
-            topping_view.move_toppings_view(screen)
             topping_interval = 0
-            #running = False
         else:
-            topping_view.move_toppings_view(screen)
             topping_interval += 1
-
-        status_list = topping_view.collide_pizza(pizza_sprite)
+        toppings_group.update()
+        toppings_group.draw(screen)
 
         pygame.display.flip()
         clock.tick(60)  # limits FPS to 60
 
-    return total_money_instance.get_money
+    return money.get_money
 
 
 def end(screen, money):
@@ -141,7 +154,6 @@ def end(screen, money):
                 running = False
 
         # display home screen and buttons.
-        screen.fill((153, 217, 234))
         gv.EndScreen(screen, money)
 
         pygame.display.update()
@@ -149,7 +161,5 @@ def end(screen, money):
 
 
 menu(SCREEN)
-# play(SCREEN)
-end(SCREEN, play(SCREEN))
-# play(SCREEN)
-end(SCREEN, play(SCREEN))
+total_money = play(SCREEN)
+end(SCREEN, total_money)
