@@ -107,6 +107,7 @@ def play(screen):
                                                       toppings_group)
         if collided_topping is not None:
             pizza_status.add_topping(collided_topping)
+            pizza_view.add_topping(collided_topping)
         order.update(screen, collided_topping) # update order display
         if topping_interval == 25:  # generate toppings at rate
             toppings_group.add(
