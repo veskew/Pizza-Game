@@ -73,7 +73,7 @@ def play(screen):
 
     topping_interval = 25  # every 25 frames add generate new topping
 
-    orders_complete = 1 # number of orders to end game
+    orders_complete = 1  # number of orders to end game
 
     # start loop
     clock = pygame.time.Clock()
@@ -132,6 +132,7 @@ def play(screen):
         clock.tick(60)  # limits FPS to 60
 
     return money.get_money
+
 
 def end(screen, money):
 def end(screen, money):
